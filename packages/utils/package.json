@@ -104,35 +104,17 @@
   },
   "typesVersions": {
     "*": {
-      "adapters": [
-        "./dist/adapters.d.mts"
-      ],
-      "config": [
-        "./dist/config.d.mts"
-      ],
-      "conf": [
-        "./dist/conf.d.mts"
-      ],
-      "framework": [
-        "./dist/framework.d.mts"
-      ],
-      "note": [
-        "./dist/note.d.mts"
-      ],
-      "storage": [
-        "./dist/storage.d.mts"
-      ],
-      "store": [
-        "./dist/store.d.mts"
-      ],
-      "ustore": [
-        "./dist/ustore.d.mts"
-      ]
+      "adapters": ["./dist/adapters.d.mts"],
+      "config": ["./dist/config.d.mts"],
+      "conf": ["./dist/conf.d.mts"],
+      "framework": ["./dist/framework.d.mts"],
+      "note": ["./dist/note.d.mts"],
+      "storage": ["./dist/storage.d.mts"],
+      "store": ["./dist/store.d.mts"],
+      "ustore": ["./dist/ustore.d.mts"]
     }
   },
-  "files": [
-    "dist"
-  ],
+  "files": ["dist"],
   "scripts": {
     "build": "tsdown",
     "dev": "tsdown --watch",
