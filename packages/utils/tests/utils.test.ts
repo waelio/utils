@@ -50,12 +50,22 @@ describe("@waelio/utils", () => {
   });
 
   it("shares singleton instances across built dist subpath bundles (ESM & CJS)", async () => {
-    const [builtRoot, builtConfig, builtUStore, builtNote] = await Promise.all([
-      import("../dist/index.mjs"),
-      import("../dist/config.mjs"),
-      import("../dist/ustore.mjs"),
-      import("../dist/note.mjs"),
-    ]);
+    const rootEsmPath = "../dist/index.mjs";
+    const configEsmPath = "../dist/config.mjs";
+    const uStoreEsmPath = "../dist/ustore.mjs";
+    const noteEsmPath = "../dist/note.mjs";
+
+    const [builtRoot, builtConfig, builtUStore, builtNote] = (await Promise.all([
+      import(rootEsmPath),
+      import(configEsmPath),
+      import(uStoreEsmPath),
+      import(noteEsmPath),
+    ])) as [
+      Record<string, unknown>,
+      Record<string, unknown>,
+      { uStore: { config: unknown } },
+      Record<string, unknown>,
+    ];
 
     expect(builtRoot.config).toBe(builtConfig.config);
     expect(builtUStore.uStore.config).toBe(builtConfig.config);
