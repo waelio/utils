@@ -53,6 +53,10 @@ export type LoadingAdapter = {
   hide?: () => unknown;
 } | null;
 
+export type NotifyHandler = ((payload: NotePayload) => unknown) | null;
+export type DialogHandler = ((payload: NotePayload) => unknown) | null;
+export type LoadingHandler = ((action: "show" | "hide", payload?: NotePayload) => unknown) | null;
+
 export interface QuasarAdapters {
   Notify?: NotifyAdapter;
   Dialog?: DialogAdapter;
@@ -60,6 +64,21 @@ export interface QuasarAdapters {
   LoadingBar?: LoadingBarAdapter;
   Loading?: LoadingAdapter;
   QSpinnerGears?: unknown;
+  onNotify?: NotifyHandler;
+  onDialog?: DialogHandler;
+  onLoading?: LoadingHandler;
+}
+
+export type NoteAdapters = QuasarAdapters;
+
+export interface QuasarDollarQLike {
+  notify?: ((payload: NotePayload) => unknown) & {
+    setDefaults?: (payload: NotePayload) => unknown;
+  };
+  dialog?: (payload: NotePayload) => unknown;
+  dark?: DarkAdapter;
+  loading?: LoadingAdapter;
+  loadingBar?: LoadingBarAdapter;
 }
 
 export interface NoteInstance {
@@ -82,8 +101,74 @@ const getGlobalQuasarAdapters = (): QuasarAdapters => {
     return {};
   }
 
-  const { Notify, Dialog, Dark, LoadingBar, Loading, QSpinnerGears } = quasar;
-  return { Notify, Dialog, Dark, LoadingBar, Loading, QSpinnerGears };
+  return extractQuasarAdapters(quasar);
+};
+
+/** Extract NoteAdapters from either `globalThis.Quasar` (PascalCase) or Vue/Quasar's `$q` object. */
+export const extractQuasarAdapters = (source: unknown): NoteAdapters => {
+  if (!isPayload(source)) {
+    return {};
+  }
+
+  const quasar = source as QuasarAdapters & QuasarDollarQLike;
+  const extracted: NoteAdapters = {};
+
+  if (quasar.Notify !== undefined) {
+    extracted.Notify = quasar.Notify;
+  } else if (typeof quasar.notify === "function") {
+    const notifyFn = quasar.notify;
+    extracted.Notify = {
+      create: (payload) => notifyFn(payload),
+      ...(typeof notifyFn.setDefaults === "function"
+        ? { setDefaults: (payload) => notifyFn.setDefaults?.(payload) }
+        : {}),
+    };
+  }
+
+  if (quasar.Dialog !== undefined) {
+    extracted.Dialog = quasar.Dialog;
+  } else if (typeof quasar.dialog === "function") {
+    const dialogFn = quasar.dialog;
+    extracted.Dialog = {
+      create: (payload) => dialogFn(payload),
+    };
+  }
+
+  if (quasar.Dark !== undefined) {
+    extracted.Dark = quasar.Dark;
+  } else if (quasar.dark !== undefined) {
+    extracted.Dark = quasar.dark;
+  }
+
+  if (quasar.LoadingBar !== undefined) {
+    extracted.LoadingBar = quasar.LoadingBar;
+  } else if (quasar.loadingBar !== undefined) {
+    extracted.LoadingBar = quasar.loadingBar;
+  }
+
+  if (quasar.Loading !== undefined) {
+    extracted.Loading = quasar.Loading;
+  } else if (quasar.loading !== undefined) {
+    extracted.Loading = quasar.loading;
+  }
+
+  if (quasar.QSpinnerGears !== undefined) {
+    extracted.QSpinnerGears = quasar.QSpinnerGears;
+  }
+
+  if (quasar.onNotify !== undefined) {
+    extracted.onNotify = quasar.onNotify;
+  }
+
+  if (quasar.onDialog !== undefined) {
+    extracted.onDialog = quasar.onDialog;
+  }
+
+  if (quasar.onLoading !== undefined) {
+    extracted.onLoading = quasar.onLoading;
+  }
+
+  return extracted;
 };
 
 const resolveMessage = (error: unknown): unknown => {
@@ -117,6 +202,9 @@ export const createNote = (initialAdapters: QuasarAdapters = {}): NoteInstance =
     LoadingBar: null,
     Loading: null,
     QSpinnerGears: null,
+    onNotify: null,
+    onDialog: null,
+    onLoading: null,
     ...initialAdapters,
   };
 
@@ -153,6 +241,9 @@ export const createNote = (initialAdapters: QuasarAdapters = {}): NoteInstance =
       LoadingBar: adapters.LoadingBar ?? globalQuasar.LoadingBar ?? null,
       Loading: adapters.Loading ?? globalQuasar.Loading ?? null,
       QSpinnerGears: adapters.QSpinnerGears ?? globalQuasar.QSpinnerGears ?? null,
+      onNotify: adapters.onNotify ?? globalQuasar.onNotify ?? null,
+      onDialog: adapters.onDialog ?? globalQuasar.onDialog ?? null,
+      onLoading: adapters.onLoading ?? globalQuasar.onLoading ?? null,
     };
 
     applyDefaults();
@@ -187,10 +278,14 @@ export const createNote = (initialAdapters: QuasarAdapters = {}): NoteInstance =
 
   const Notify: NotifyFacade = {
     create(payload: NotePayload) {
-      const { Notify: activeNotify } = syncAdapters();
+      const { Notify: activeNotify, onNotify } = syncAdapters();
 
       if (typeof activeNotify?.create === "function") {
         return activeNotify.create(payload);
+      }
+
+      if (typeof onNotify === "function") {
+        return onNotify(payload);
       }
 
       return payload;
@@ -207,7 +302,7 @@ export const createNote = (initialAdapters: QuasarAdapters = {}): NoteInstance =
   };
 
   const loading = ((action = "show", config: NotePayload = {}) => {
-    const { Loading } = syncAdapters();
+    const { Loading, onLoading } = syncAdapters();
 
     if (action === "show" && typeof Loading?.show === "function") {
       return Loading.show(buildLoadingConfig(config));
@@ -215,6 +310,10 @@ export const createNote = (initialAdapters: QuasarAdapters = {}): NoteInstance =
 
     if (action === "hide" && typeof Loading?.hide === "function") {
       return Loading.hide();
+    }
+
+    if (typeof onLoading === "function" && (action === "show" || action === "hide")) {
+      return onLoading(action, action === "show" ? buildLoadingConfig(config) : undefined);
     }
 
     return { action, ...config };
@@ -226,11 +325,15 @@ export const createNote = (initialAdapters: QuasarAdapters = {}): NoteInstance =
   const note: NoteHelper = {
     loading,
     dialog(config: NotePayload = {}) {
-      const { Dialog } = syncAdapters();
+      const { Dialog, onDialog } = syncAdapters();
       const payload = buildDialogConfig(config);
 
       if (typeof Dialog?.create === "function") {
         return Dialog.create(payload);
+      }
+
+      if (typeof onDialog === "function") {
+        return onDialog(payload);
       }
 
       return payload;

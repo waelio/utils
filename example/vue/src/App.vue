@@ -1,21 +1,24 @@
-<script setup>
-import { onMounted, ref } from "vue";
-import { config, storage } from "@waelio/utils/config";
-import { note } from "@waelio/utils/note";
+<script setup lang="ts">
+import {
+  WAELIO_UTILS_KEY,
+  type ZeroConfigInstance,
+  createZeroConfig,
+  toVueRef,
+} from "@waelio/utils/adapters";
+import { inject, onMounted, onScopeDispose, ref } from "vue";
 
-config.set("example:title", "Vue 3 + Vite example");
+const utils = inject<ZeroConfigInstance>(WAELIO_UTILS_KEY) ?? createZeroConfig();
+const title = String(utils.config.get("example:title") ?? "Vue 3 + TypeScript + Vite example");
 
-const title = config.get("example:title");
-const launches = ref(Number(storage.get("vue-example-launches") || 0) + 1);
+const launchesAtom = utils.atom<number>("vue-example-launches", 0);
+const launches = toVueRef(launchesAtom, { ref, onScopeDispose });
+launches.value += 1;
 
-storage.set("vue-example-launches", launches.value);
-
-const celebrate = () => note.success(`Welcome back! Visit #${launches.value}`);
-const warn = () =>
-  note.warning("This is the Quasar-backed note helper talking.");
+const celebrate = () => utils.note.success(`Welcome back! Visit #${launches.value}`);
+const warn = () => utils.note.warning("This is the zero-config note helper talking.");
 
 onMounted(() => {
-  note.info(`Vue example booted (${launches.value} launches)`);
+  utils.note.info(`Vue example booted (${launches.value} launches, detected: ${utils.framework})`);
 });
 </script>
 

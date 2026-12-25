@@ -1,7 +1,30 @@
+import {
+  WAELIO_UTILS_KEY,
+  WaelioUtilsPlugin,
+  adapters,
+  createPersistentAtom,
+  createReactAtomHook,
+  createVuePlugin,
+  createZeroConfig,
+  toAngularSignal,
+  toObservable,
+  toReactStore,
+  toSolidSignal,
+  toSvelteStore,
+  toVueRef,
+} from "./adapters";
 import { BaseConfig, createConfig } from "./base-config";
 import { conf } from "./conf";
 import { config, storage } from "./config";
-import { Notify, configureNote, createNote, note } from "./note";
+import {
+  detectCapabilities,
+  detectEnvironment,
+  detectFramework,
+  detectRuntime,
+  isClientEnvironment,
+  isServerEnvironment,
+} from "./framework";
+import { Notify, configureNote, createNote, extractQuasarAdapters, note } from "./note";
 import store from "./store";
 import {
   cookieStorage,
@@ -36,6 +59,20 @@ export const Utils = {
   cookieStorage,
   memoryStorage,
   signalStorage,
+  adapters,
+  detectEnvironment,
+  detectFramework,
+  detectRuntime,
+  detectCapabilities,
+  createZeroConfig,
+  createPersistentAtom,
+  toReactStore,
+  toSvelteStore,
+  toVueRef,
+  toAngularSignal,
+  toSolidSignal,
+  toObservable,
+  WaelioUtilsPlugin,
 };
 
 export type UtilsShape = typeof Utils;
@@ -43,6 +80,9 @@ export type UtilsShape = typeof Utils;
 export {
   BaseConfig,
   Notify,
+  WAELIO_UTILS_KEY,
+  WaelioUtilsPlugin,
+  adapters,
   conf,
   config,
   configureNote,
@@ -52,9 +92,20 @@ export {
   createLocalStorage,
   createMemoryStorage,
   createNote,
+  createPersistentAtom,
+  createReactAtomHook,
   createSessionStorage,
   createSignalStorage,
   createUStore,
+  createVuePlugin,
+  createZeroConfig,
+  detectCapabilities,
+  detectEnvironment,
+  detectFramework,
+  detectRuntime,
+  extractQuasarAdapters,
+  isClientEnvironment,
+  isServerEnvironment,
   localStorage,
   memoryStorage,
   note,
@@ -62,22 +113,64 @@ export {
   signalStorage,
   storage,
   store,
+  toAngularSignal,
+  toObservable,
+  toReactStore,
+  toSolidSignal,
+  toSvelteStore,
+  toVueRef,
   uStore,
 };
 
+export type {
+  AngularApiLike,
+  AngularAtomSignal,
+  AngularDestroyRefLike,
+  AngularWritableSignalLike,
+  ObservableAtom,
+  ObserverLike,
+  PersistStorageKind,
+  PersistentAtomOptions,
+  PersistentSignalAtom,
+  ReactExternalStore,
+  SolidApiLike,
+  SolidAtomSetter,
+  SolidAtomTuple,
+  SvelteWritableStore,
+  Unsubscribable,
+  UseSyncExternalStoreFn,
+  VueApiLike,
+  VueAppLike,
+  VueAtomRef,
+  VuePluginLike,
+  VueRefLike,
+  ZeroConfigInstance,
+  ZeroConfigOptions,
+} from "./adapters";
 export type { ConfigLike, ConfigRecord, CreateConfigOptions } from "./base-config";
+export type {
+  DetectedEnvironment,
+  EnvironmentCapabilities,
+  FrameworkName,
+  RuntimeKind,
+} from "./framework";
 export type {
   DarkAdapter,
   DialogAdapter,
+  DialogHandler,
   LoadingAdapter,
   LoadingBarAdapter,
+  LoadingHandler,
+  NoteAdapters,
   NoteHelper,
   NoteInstance,
   NoteLoading,
   NotePayload,
   NotifyAdapter,
   NotifyFacade,
+  NotifyHandler,
   QuasarAdapters,
+  QuasarDollarQLike,
 } from "./note";
 export type { StoreModule } from "./store";
 export type {

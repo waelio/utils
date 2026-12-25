@@ -20,6 +20,26 @@
         "default": "./dist/index.cjs"
       }
     },
+    "./adapters": {
+      "import": {
+        "types": "./dist/adapters.d.mts",
+        "default": "./dist/adapters.mjs"
+      },
+      "require": {
+        "types": "./dist/adapters.d.cts",
+        "default": "./dist/adapters.cjs"
+      }
+    },
+    "./framework": {
+      "import": {
+        "types": "./dist/framework.d.mts",
+        "default": "./dist/framework.mjs"
+      },
+      "require": {
+        "types": "./dist/framework.d.cts",
+        "default": "./dist/framework.cjs"
+      }
+    },
     "./config": {
       "import": {
         "types": "./dist/config.d.mts",
@@ -82,13 +102,25 @@
     },
     "./package.json": "./package.json"
   },
+  "typesVersions": {
+    "*": {
+      "adapters": ["./dist/adapters.d.mts"],
+      "config": ["./dist/config.d.mts"],
+      "conf": ["./dist/conf.d.mts"],
+      "framework": ["./dist/framework.d.mts"],
+      "note": ["./dist/note.d.mts"],
+      "storage": ["./dist/storage.d.mts"],
+      "store": ["./dist/store.d.mts"],
+      "ustore": ["./dist/ustore.d.mts"]
+    }
+  },
   "files": ["dist"],
   "scripts": {
     "build": "tsdown",
     "dev": "tsdown --watch",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "verify:pkg": "publint --strict && attw --pack . --profile node16",
+    "verify:pkg": "publint --strict && attw --pack .",
     "prepublishOnly": "pnpm typecheck && pnpm build"
   },
   "dependencies": {

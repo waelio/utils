@@ -61,25 +61,29 @@
   </q-layout>
 </template>
 
-<script setup>
-import { onMounted, ref } from "vue";
-import { config, storage } from "@waelio/utils/config";
-import { note } from "@waelio/utils/note";
+<script setup lang="ts">
+import {
+  WAELIO_UTILS_KEY,
+  type ZeroConfigInstance,
+  createZeroConfig,
+  toVueRef,
+} from "@waelio/utils/adapters";
+import { inject, onMounted, onScopeDispose, ref } from "vue";
 
-config.set("example:title", "Quasar + Vite example");
+const utils = inject<ZeroConfigInstance>(WAELIO_UTILS_KEY) ?? createZeroConfig();
+const title = String(utils.config.get("example:title") ?? "Quasar + TypeScript + Vite example");
 
-const title = config.get("example:title");
-const launches = ref(Number(storage.get("quasar-example-launches") || 0) + 1);
+const launchesAtom = utils.atom<number>("quasar-example-launches", 0);
+const launches = toVueRef(launchesAtom, { ref, onScopeDispose });
+launches.value += 1;
 
-storage.set("quasar-example-launches", launches.value);
-
-const celebrate = () => note.success(`Quasar example visit #${launches.value}`);
-const warn = () => note.warning("Warnings are still better than surprises.");
+const celebrate = () => utils.note.success(`Quasar example visit #${launches.value}`);
+const warn = () => utils.note.warning("Warnings are still better than surprises.");
 const showConfig = () =>
-  note.info(`Config title: ${config.get("example:title")}`, { timeout: 2500 });
+  utils.note.info(`Config title: ${String(utils.config.get("example:title"))}`, { timeout: 2500 });
 
 onMounted(() => {
-  note.info(`Quasar example booted (${launches.value} launches)`);
+  utils.note.info(`Quasar example booted (${launches.value} launches, detected: ${utils.framework})`);
 });
 </script>
 

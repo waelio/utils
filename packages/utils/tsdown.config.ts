@@ -4,8 +4,10 @@ export default defineConfig([
   {
     entry: {
       index: "src/index.ts",
+      adapters: "src/adapters.ts",
       config: "src/config.ts",
       conf: "src/conf.ts",
+      framework: "src/framework.ts",
       note: "src/note.ts",
       storage: "src/storage.ts",
       store: "src/store.ts",
