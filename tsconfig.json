@@ -1,5 +1,5 @@
 {
   "extends": "./tsconfig.base.json",
   "files": [],
-  "references": [{ "path": "./packages/ustore" }, { "path": "./packages/utils" }]
+  "references": [{ "path": "./packages/utils" }]
 }

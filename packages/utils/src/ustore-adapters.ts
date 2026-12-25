@@ -12,7 +12,7 @@ import type {
   UStoreBase,
   UStoreWithConfig,
   WatchListener,
-} from "./types";
+} from "./ustore-types";
 
 const DEFAULT_NAMESPACE = "uStore";
 
@@ -20,7 +20,7 @@ const hasOwn = <T>(record: Record<string, T>, key: string): boolean =>
   Object.prototype.hasOwnProperty.call(record, key);
 
 const logAdapterError = (adapterName: string, methodName: string, error: unknown): void => {
-  console.error(`@waelio/ustore-core ${adapterName}.${methodName} failed:`, error);
+  console.error(`@waelio/utils ${adapterName}.${methodName} failed:`, error);
 };
 
 const createMemoryNamespace = (): Required<StoreNamespaceLike> => {
@@ -85,7 +85,6 @@ const getNativeWebStorage = (kind: "localStorage" | "sessionStorage"): Storage |
       return null;
     }
 
-    // Probe writability (handles Safari private mode / disabled storage).
     const probeKey = "__waelio_ustore_probe__";
     storage.setItem(probeKey, "1");
     storage.removeItem(probeKey);
@@ -791,11 +790,3 @@ export const sessionStorage: StorageAdapter = createSessionStorage(DEFAULT_NAMES
 export const cookieStorage: StorageAdapter = createCookieStorage();
 export const memoryStorage: MemoryStorageAdapter = createMemoryStorage();
 export const signalStorage: SignalStorageAdapter = createSignalStorage();
-
-export const uStore: UStoreBase = {
-  local: localStorage,
-  session: sessionStorage,
-  cookie: cookieStorage,
-  memory: memoryStorage,
-  signal: signalStorage,
-};

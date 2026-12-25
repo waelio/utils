@@ -1,5 +1,5 @@
+import { type ConfigLike, config } from "./config";
 import {
-  type UStoreWithConfig,
   cookieStorage,
   createCookieStorage,
   createLocalStorage,
@@ -11,8 +11,8 @@ import {
   memoryStorage,
   sessionStorage,
   signalStorage,
-} from "@waelio/ustore-core";
-import { type ConfigLike, config } from "./config";
+} from "./ustore-adapters";
+import type { UStoreWithConfig } from "./ustore-types";
 
 export type UStore = UStoreWithConfig<ConfigLike>;
 
@@ -53,6 +53,6 @@ export type {
   UStoreBase,
   UStoreWithConfig,
   WatchListener,
-} from "@waelio/ustore-core";
+} from "./ustore-types";
 
 export default uStore;

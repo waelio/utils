@@ -9,9 +9,9 @@ import uStoreDefault, {
   sessionStorage,
   signalStorage,
   uStore,
-} from "../src/index";
+} from "../src/ustore";
 
-describe("@waelio/ustore-core", () => {
+describe("@waelio/utils/ustore", () => {
   it("exposes a unified facade as both named and default export", () => {
     expect(uStoreDefault).toBe(uStore);
     expect(uStore.local).toBe(localStorage);

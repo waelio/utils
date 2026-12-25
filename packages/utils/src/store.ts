@@ -1,5 +1,5 @@
-import type { StoreNamespaceLike } from "@waelio/ustore-core";
 import store2Import from "store2";
+import type { StoreNamespaceLike } from "./ustore-types";
 
 export interface StoreModule extends StoreNamespaceLike {
   (key: string, value?: unknown): unknown;

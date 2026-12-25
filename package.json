@@ -2,7 +2,7 @@
   "name": "waelio-monorepo",
   "private": true,
   "version": "0.0.0",
-  "description": "Monorepo for @waelio packages — universal storage (@waelio/ustore-core) and application utilities (@waelio/utils).",
+  "description": "Monorepo for @waelio/utils.",
   "packageManager": "pnpm@9.15.9",
   "engines": {
     "node": ">=18",

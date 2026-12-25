@@ -7,8 +7,8 @@ Framework-agnostic, tree-shakeable TypeScript utilities for **Angular, React, Sv
 
 - Environment/config defaults (`config`, `conf`, `createConfig`)
 - Namespaced browser storage (`storage`, `store`)
-- Adapter-based notifications, dialogs, and loading helpers (`note`, `Notify`, `configureNote`, `createNote` — works standalone or wired to Quasar, Sonner, Angular Material, etc.)
-- Zero-dependency universal storage adapters powered by [`@waelio/ustore-core`](../ustore) (`uStore`, `localStorage`, `sessionStorage`, `cookieStorage`, `memoryStorage`, `signalStorage`, `signalStorage.atom(...)`)
+- Adapter-based notifications, dialogs, and loading helpers (`note`, `Notify`, `configureNote`, `createNote`)
+- Universal storage adapters (`uStore`, `localStorage`, `sessionStorage`, `cookieStorage`, `memoryStorage`, `signalStorage`, `signalStorage.atom(...)`)
 
 ## Installation
 
@@ -34,15 +34,12 @@ Or import from the root entry:
 import { Utils, config, note, storage, uStore, signalStorage } from "@waelio/utils";
 ```
 
-All subpath exports share a single code-split runtime chunk, so singletons (`config`, `storage`, `note`, `uStore`) stay identical across imports.
+## Framework Reactive Usage (`signalStorage.atom`)
 
-## SSR-Safe Factories
-
-For server-side rendering (Next.js, Angular SSR, SvelteKit, Nuxt), create isolated per-request instances:
-
-```ts
-import { createConfig, createNote, createMemoryStorage, createSignalStorage } from "@waelio/utils";
-```
+- **React:** `useSyncExternalStore(atom.subscribe, atom.get, atom.getServerSnapshot)`
+- **Svelte:** `const store = { subscribe: atom.watch, set: atom.set }` (works with `$store`)
+- **Angular:** `signal(atom.get())` + `atom.subscribe((v) => sig.set(v))`
+- **SSR:** `createConfig()`, `createNote()`, `createMemoryStorage()`, `createSignalStorage()`, `createUStore()`
 
 ## CDN / Browser Global Bundle
 

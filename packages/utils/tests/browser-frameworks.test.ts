@@ -5,9 +5,9 @@ import {
   createLocalStorage,
   createSessionStorage,
   createSignalStorage,
-} from "../src/index";
+} from "../src/ustore";
 
-describe("@waelio/ustore-core browser & framework contracts", () => {
+describe("@waelio/utils browser & framework contracts", () => {
   beforeEach(() => {
     window.localStorage.clear();
     window.sessionStorage.clear();
@@ -52,7 +52,6 @@ describe("@waelio/ustore-core browser & framework contracts", () => {
     const theme = sig.atom<"light" | "dark">("theme", "light");
 
     const notifications: Array<"light" | "dark"> = [];
-    // React's useSyncExternalStore expects subscribe() NOT to fire synchronously on registration.
     const unsubscribe = theme.subscribe((next) => notifications.push(next));
 
     expect(notifications).toEqual([]);
@@ -72,7 +71,6 @@ describe("@waelio/ustore-core browser & framework contracts", () => {
     const sig = createSignalStorage();
     const count = sig.atom<number>("count", 0);
 
-    // Svelte store contract: `{ subscribe(run) => unsubscribe }` where `run` is invoked synchronously.
     const svelteWritable = { subscribe: count.watch, set: count.set };
     const seen: number[] = [];
     const unsubscribe = svelteWritable.subscribe((value) => seen.push(value));
