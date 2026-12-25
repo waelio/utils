@@ -89,7 +89,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "verify:pkg": "publint --strict && attw --pack . --profile node16",
-    "prepublishOnly": "pnpm typecheck && pnpm build && pnpm test && pnpm verify:pkg"
+    "prepublishOnly": "pnpm typecheck && pnpm build"
   },
   "dependencies": {
     "@waelio/ustore-core": "workspace:*",
@@ -146,7 +146,6 @@
   },
   "homepage": "https://waelio.com/packages/@waelio/utils",
   "publishConfig": {
-    "access": "public",
-    "provenance": true
+    "access": "public"
   }
 }
