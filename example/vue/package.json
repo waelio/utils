@@ -10,7 +10,7 @@
   },
   "dependencies": {
     "@quasar/extras": "^1.18.0",
-    "@waelio/utils": "file:../..",
+    "@waelio/utils": "workspace:*",
     "quasar": "^2.19.3",
     "vue": "^3.5.33"
   },
