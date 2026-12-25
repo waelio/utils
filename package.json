@@ -27,7 +27,7 @@
     "@biomejs/biome": "^1.9.4",
     "@changesets/cli": "^2.31.1",
     "@types/node": "^22.20.8",
-    "happy-dom": "^17.6.3",
+    "happy-dom": "^21.0.4",
     "publint": "^0.3.25",
     "tsdown": "^0.23.12",
     "turbo": "^2.11.17",
